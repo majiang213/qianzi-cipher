@@ -134,7 +134,7 @@ Tasks are integrated into agent menus using the `exec` attribute:
 ```yaml
 menu:
   - trigger: development-status
-    exec: '/Users/majiang/Documents/freespace/js/translate-ha-jimi/bmad/bmm/tasks/development-status.xml'
+    exec: /Users/majiang/Documents/freespace/js/translate-ha-jimi/bmad/bmm/tasks/development-status.xml
     description: View current development progress
 ```
 

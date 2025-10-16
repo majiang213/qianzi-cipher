@@ -14,7 +14,6 @@
 - Path: `bmad/core/workflows/party-mode/workflow.yaml`
 - Orchestrates group discussions between all installed BMAD agents, enabling natural multi-agent conversations
 
-
 ## Execution
 
 When running any workflow:

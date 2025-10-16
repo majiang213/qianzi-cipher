@@ -9,7 +9,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:getByNickname', async (_event, nickname) => {
     try {
       return contactDb.getByNickname(nickname)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:getByNickname:', error)
       throw error
     }
@@ -18,7 +19,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:getById', async (_event, id) => {
     try {
       return contactDb.getById(id)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:getById:', error)
       throw error
     }
@@ -27,7 +29,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:getAll', async (_event, includeDeleted = false) => {
     try {
       return contactDb.getAll(includeDeleted)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:getAll:', error)
       throw error
     }
@@ -37,7 +40,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:insert', async (_event, contact) => {
     try {
       return contactDb.insert(contact)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:insert:', error)
       throw error
     }
@@ -46,7 +50,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:update', async (_event, nickname, updates) => {
     try {
       contactDb.update(nickname, updates)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:update:', error)
       throw error
     }
@@ -55,7 +60,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:delete', async (_event, nickname, soft = false) => {
     try {
       contactDb.delete(nickname, soft)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:delete:', error)
       throw error
     }
@@ -64,7 +70,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:rename', async (_event, oldNickname, newNickname) => {
     try {
       contactDb.rename(oldNickname, newNickname)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:rename:', error)
       throw error
     }
@@ -74,7 +81,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:insertBatch', async (_event, contacts) => {
     try {
       return contactDb.insertBatch(contacts)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:insertBatch:', error)
       throw error
     }
@@ -84,7 +92,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:getMetadata', async (_event, key) => {
     try {
       return contactDb.getMetadata(key)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:getMetadata:', error)
       throw error
     }
@@ -93,7 +102,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:setMetadata', async (_event, key, value) => {
     try {
       contactDb.setMetadata(key, value)
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:setMetadata:', error)
       throw error
     }
@@ -102,7 +112,8 @@ function registerDatabaseHandlers() {
   ipcMain.handle('contactDb:getAllMetadata', async () => {
     try {
       return contactDb.getAllMetadata()
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error in contactDb:getAllMetadata:', error)
       throw error
     }

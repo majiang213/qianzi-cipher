@@ -2,19 +2,19 @@
  * 数据库中的联系人记录（包含加密字段）
  */
 export interface ContactDbRecord {
-  id: number                    // 主键
-  nickname: string              // 昵称（唯一）
-  encryptedKey: string          // Base64 编码的加密密钥
-  keyIv: string                 // Base64 编码的 IV
-  keySalt: string               // Base64 编码的 salt
-  note: string                  // 备注
-  createdAt: number             // 创建时间（毫秒时间戳）
-  lastUsedAt: number            // 最后使用时间
-  usageCount: number            // 使用次数
-  tags: string[]                // 标签数组
-  isDeleted: boolean            // 是否已删除
-  updatedAt: number             // 最后更新时间
-  version: number               // 数据版本
+  id: number // 主键
+  nickname: string // 昵称（唯一）
+  encryptedKey: string // Base64 编码的加密密钥
+  keyIv: string // Base64 编码的 IV
+  keySalt: string // Base64 编码的 salt
+  note: string // 备注
+  createdAt: number // 创建时间（毫秒时间戳）
+  lastUsedAt: number // 最后使用时间
+  usageCount: number // 使用次数
+  tags: string[] // 标签数组
+  isDeleted: boolean // 是否已删除
+  updatedAt: number // 最后更新时间
+  version: number // 数据版本
 }
 
 /**

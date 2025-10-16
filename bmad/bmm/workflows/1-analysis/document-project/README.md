@@ -433,13 +433,13 @@ Optimized JSON (no pretty-printing):
 ```json
 {
   "workflow_version": "1.2.0",
-  "timestamps": {...},
+  "timestamps": { "created": 1234567890, "updated": 1234567890 },
   "mode": "initial_scan",
   "scan_level": "deep",
-  "completed_steps": [...],
+  "completed_steps": ["step_1", "step_2", "step_3", "step_4", "step_5"],
   "current_step": "step_6",
-  "findings": {"summary": "only"},
-  "outputs_generated": [...],
-  "resume_instructions": "..."
+  "findings": { "summary": "only" },
+  "outputs_generated": ["file1.md", "file2.md"],
+  "resume_instructions": "Resume from step 6..."
 }
 ```

@@ -32,7 +32,7 @@ function base64ToUint8Array(base64: string): Uint8Array {
  */
 export async function encryptContactKey(
   key: Uint8Array,
-  password: string
+  password: string,
 ): Promise<EncryptedContactData> {
   // 1. 生成随机 salt 和 IV
   const salt = crypto.getRandomValues(new Uint8Array(16))
@@ -44,7 +44,7 @@ export async function encryptContactKey(
     new TextEncoder().encode(password),
     'PBKDF2',
     false,
-    ['deriveKey']
+    ['deriveKey'],
   )
 
   // 3. 使用 PBKDF2 派生加密密钥
@@ -53,25 +53,25 @@ export async function encryptContactKey(
       name: 'PBKDF2',
       salt,
       iterations: 100000,
-      hash: 'SHA-256'
+      hash: 'SHA-256',
     },
     passwordKey,
     { name: 'AES-GCM', length: 256 },
     false,
-    ['encrypt']
+    ['encrypt'],
   )
 
   // 4. 使用 AES-GCM 加密联系人密钥
   const encrypted = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
     derivedKey,
-    key
+    key,
   )
 
   return {
     encryptedKey: arrayBufferToBase64(encrypted),
     keyIv: arrayBufferToBase64(iv),
-    keySalt: arrayBufferToBase64(salt)
+    keySalt: arrayBufferToBase64(salt),
   }
 }
 
@@ -83,7 +83,7 @@ export async function encryptContactKey(
  */
 export async function decryptContactKey(
   encryptedData: EncryptedContactData,
-  password: string
+  password: string,
 ): Promise<Uint8Array> {
   // 1. 解码 Base64 数据
   const encryptedKey = base64ToUint8Array(encryptedData.encryptedKey)
@@ -96,7 +96,7 @@ export async function decryptContactKey(
     new TextEncoder().encode(password),
     'PBKDF2',
     false,
-    ['deriveKey']
+    ['deriveKey'],
   )
 
   // 3. 使用相同的 salt 派生解密密钥
@@ -105,19 +105,19 @@ export async function decryptContactKey(
       name: 'PBKDF2',
       salt,
       iterations: 100000,
-      hash: 'SHA-256'
+      hash: 'SHA-256',
     },
     passwordKey,
     { name: 'AES-GCM', length: 256 },
     false,
-    ['decrypt']
+    ['decrypt'],
   )
 
   // 4. 使用 AES-GCM 解密
   const decrypted = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv },
     derivedKey,
-    encryptedKey
+    encryptedKey,
   )
 
   return new Uint8Array(decrypted)

@@ -126,7 +126,6 @@
 - Path: `bmad/bmm/workflows/testarch/trace/workflow.yaml`
 - Trace requirements to implemented automated tests.
 
-
 ## Execution
 
 When running any workflow:

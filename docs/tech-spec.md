@@ -254,7 +254,7 @@ VALUES
 async function encryptContactKey(
   key: Uint8Array,
   password: string
-): Promise<{ encryptedKey: string; iv: string; salt: string }> {
+): Promise<{ encryptedKey: string, iv: string, salt: string }> {
   // 1. 生成 salt 和 IV
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
@@ -310,19 +310,19 @@ async function encryptContactKey(
  * 数据库中的联系人记录（包含加密字段）
  */
 export interface ContactDbRecord {
-  id: number                    // 主键
-  nickname: string              // 昵称（唯一）
-  encryptedKey: string          // Base64 编码的加密密钥
-  keyIv: string                 // Base64 编码的 IV
-  keySalt: string               // Base64 编码的 salt
-  note: string                  // 备注
-  createdAt: number             // 创建时间（毫秒时间戳）
-  lastUsedAt: number            // 最后使用时间
-  usageCount: number            // 使用次数
-  tags: string[]                // 标签数组
-  isDeleted: boolean            // 是否已删除
-  updatedAt: number             // 最后更新时间
-  version: number               // 数据版本
+  id: number // 主键
+  nickname: string // 昵称（唯一）
+  encryptedKey: string // Base64 编码的加密密钥
+  keyIv: string // Base64 编码的 IV
+  keySalt: string // Base64 编码的 salt
+  note: string // 备注
+  createdAt: number // 创建时间（毫秒时间戳）
+  lastUsedAt: number // 最后使用时间
+  usageCount: number // 使用次数
+  tags: string[] // 标签数组
+  isDeleted: boolean // 是否已删除
+  updatedAt: number // 最后更新时间
+  version: number // 数据版本
 }
 
 /**
@@ -369,9 +369,9 @@ export interface ElectronAPI {
     getAll: (includeDeleted?: boolean) => Promise<ContactDbRecord[]>
 
     // 写入操作
-    insert: (contact: ContactInsertData) => Promise<number>  // 返回新记录的 id
+    insert: (contact: ContactInsertData) => Promise<number> // 返回新记录的 id
     update: (nickname: string, updates: ContactUpdateData) => Promise<void>
-    delete: (nickname: string, soft?: boolean) => Promise<void>  // soft=true 软删除
+    delete: (nickname: string, soft?: boolean) => Promise<void> // soft=true 软删除
     rename: (oldNickname: string, newNickname: string) => Promise<void>
 
     // 批量操作
@@ -396,11 +396,11 @@ declare global {
 **类命名：** `ContactDatabase`
 
 ```typescript
+import type { ContactDbRecord, ContactInsertData, ContactUpdateData } from '../../types/electron'
+import path from 'node:path'
 // electron/database/contacts.ts
 import Database from 'better-sqlite3'
 import { app } from 'electron'
-import path from 'node:path'
-import type { ContactDbRecord, ContactInsertData, ContactUpdateData } from '../../types/electron'
 
 /**
  * 联系人数据库
@@ -562,7 +562,8 @@ export class ContactDatabase {
       values.push(updates.usageCount)
     }
 
-    if (fields.length === 0) return
+    if (fields.length === 0)
+      return
 
     fields.push('updated_at = ?')
     values.push(Date.now())
@@ -575,7 +576,8 @@ export class ContactDatabase {
 
   /**
    * 删除联系人
-   * @param soft 是否软删除（默认硬删除）
+   * @param {string} nickname - 联系人昵称
+   * @param {boolean} soft - 是否软删除（默认硬删除）
    */
   delete(nickname: string, soft = false): void {
     if (soft) {
@@ -585,7 +587,8 @@ export class ContactDatabase {
         WHERE nickname = ?
       `)
       stmt.run(Date.now(), nickname)
-    } else {
+    }
+    else {
       const stmt = this.db.prepare('DELETE FROM contacts WHERE nickname = ?')
       stmt.run(nickname)
     }
@@ -704,14 +707,17 @@ class ContactService {
       this.password = pass
       this.unlocked = true
       return 'success'
-    } catch {
+    }
+    catch {
       return 'fail'
     }
   }
 
   async setSecretKey(nickname: string, key: Uint8Array, note: string = ''): Promise<ResultStatus> {
-    if (!this.unlocked) return 'access_denied'
-    if (this.contactMap.has(nickname)) return 'duplicate_user'
+    if (!this.unlocked)
+      return 'access_denied'
+    if (this.contactMap.has(nickname))
+      return 'duplicate_user'
 
     try {
       await sqliteStorage.insertContact(nickname, key, this.password, note, [])
@@ -727,13 +733,15 @@ class ContactService {
       })
 
       return 'success'
-    } catch {
+    }
+    catch {
       return 'fail'
     }
   }
 
   getContactList(): string[] | 'access_denied' {
-    if (!this.unlocked) return 'access_denied'
+    if (!this.unlocked)
+      return 'access_denied'
     return Array.from(this.contactMap.keys()).sort()
   }
 

@@ -159,4 +159,4 @@ This separation lets us expand the knowledge base without touching agent wiring 
 - **Supporting Knowledge:**
   - `tea-index.csv` – Catalog of knowledge fragments with tags and file paths under `knowledge/` for task-specific loading.
   - `knowledge/*.md` – Focused summaries (fixtures, network, CI, levels, priorities, etc.) distilled from Murat’s external resources.
-  - `test-resources-for-ai-flat.txt` – Raw 347 KB archive retained for manual deep dives when a fragment needs source validation.
+  - `test-resources-for-ai-flat.txt` - Raw 347 KB archive retained for manual deep dives when a fragment needs source validation.

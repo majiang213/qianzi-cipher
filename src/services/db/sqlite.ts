@@ -1,5 +1,5 @@
-import { encryptContactKey, decryptContactKey } from './crypto'
 import type { ContactDbRecord, ContactInsertData, ContactUpdateData } from './types'
+import { decryptContactKey, encryptContactKey } from './crypto'
 
 /**
  * 联系人密钥信息（用于内存 Map，与 contactStore 兼容）
@@ -36,7 +36,7 @@ class SqliteStorageService {
             keyIv: record.keyIv,
             keySalt: record.keySalt,
           },
-          password
+          password,
         )
 
         contactMap.set(record.nickname, {
@@ -71,7 +71,7 @@ class SqliteStorageService {
     key: Uint8Array,
     password: string,
     note: string = '',
-    tags: string[] = []
+    tags: string[] = [],
   ): Promise<number> {
     // 加密密钥
     const encrypted = await encryptContactKey(key, password)
@@ -93,7 +93,7 @@ class SqliteStorageService {
    */
   async updateContact(
     nickname: string,
-    updates: ContactUpdateData
+    updates: ContactUpdateData,
   ): Promise<void> {
     await window.electron.contactDb.update(nickname, updates)
   }

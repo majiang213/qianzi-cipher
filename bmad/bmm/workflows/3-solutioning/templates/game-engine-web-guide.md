@@ -48,18 +48,18 @@ This guide provides web game engine-specific guidance (Phaser, PixiJS, Three.js,
 // MainMenuScene.ts
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
-    super({ key: 'MainMenu' });
+    super({ key: 'MainMenu' })
   }
 
   create() {
-    this.add.text(400, 300, 'Main Menu', { fontSize: '32px' });
+    this.add.text(400, 300, 'Main Menu', { fontSize: '32px' })
 
     const startButton = this.add
       .text(400, 400, 'Start Game', { fontSize: '24px' })
       .setInteractive()
       .on('pointerdown', () => {
-        this.scene.start('GameScene');
-      });
+        this.scene.start('GameScene')
+      })
   }
 }
 ```
@@ -90,17 +90,17 @@ class PreloadScene extends Phaser.Scene {
   preload() {
     // Show progress bar
     this.load.on('progress', (value: number) => {
-      console.log('Loading: ' + Math.round(value * 100) + '%');
-    });
+      console.log(`Loading: ${Math.round(value * 100)}%`)
+    })
 
     // Load assets
-    this.load.atlas('sprites', 'assets/sprites.png', 'assets/sprites.json');
-    this.load.audio('music', ['assets/music.mp3', 'assets/music.ogg']);
-    this.load.audio('jump', ['assets/sfx/jump.mp3', 'assets/sfx/jump.ogg']);
+    this.load.atlas('sprites', 'assets/sprites.png', 'assets/sprites.json')
+    this.load.audio('music', ['assets/music.mp3', 'assets/music.ogg'])
+    this.load.audio('jump', ['assets/sfx/jump.mp3', 'assets/sfx/jump.ogg'])
   }
 
   create() {
-    this.scene.start('MainMenu');
+    this.scene.start('MainMenu')
   }
 }
 ```
@@ -125,24 +125,24 @@ class PreloadScene extends Phaser.Scene {
 
 ```typescript
 class BulletPool {
-  private pool: Bullet[] = [];
-  private scene: Phaser.Scene;
+  private pool: Bullet[] = []
+  private scene: Phaser.Scene
 
   constructor(scene: Phaser.Scene, size: number) {
-    this.scene = scene;
+    this.scene = scene
     for (let i = 0; i < size; i++) {
-      const bullet = new Bullet(scene);
-      bullet.setActive(false).setVisible(false);
-      this.pool.push(bullet);
+      const bullet = new Bullet(scene)
+      bullet.setActive(false).setVisible(false)
+      this.pool.push(bullet)
     }
   }
 
   spawn(x: number, y: number, velocityX: number, velocityY: number): Bullet | null {
-    const bullet = this.pool.find((b) => !b.active);
+    const bullet = this.pool.find(b => !b.active)
     if (bullet) {
-      bullet.spawn(x, y, velocityX, velocityY);
+      bullet.spawn(x, y, velocityX, velocityY)
     }
-    return bullet || null;
+    return bullet || null
   }
 }
 ```
@@ -161,29 +161,29 @@ class BulletPool {
 
 ```typescript
 class GameScene extends Phaser.Scene {
-  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
-  private wasd?: { [key: string]: Phaser.Input.Keyboard.Key };
+  private cursors?: Phaser.Types.Input.Keyboard.CursorKeys
+  private wasd?: { [key: string]: Phaser.Input.Keyboard.Key }
 
   create() {
     // Keyboard
-    this.cursors = this.input.keyboard?.createCursorKeys();
-    this.wasd = this.input.keyboard?.addKeys('W,S,A,D') as any;
+    this.cursors = this.input.keyboard?.createCursorKeys()
+    this.wasd = this.input.keyboard?.addKeys('W,S,A,D') as any
 
     // Mouse/Touch
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      this.handleClick(pointer.x, pointer.y);
-    });
+      this.handleClick(pointer.x, pointer.y)
+    })
 
     // Gamepad (optional)
     this.input.gamepad?.on('down', (pad, button, index) => {
-      this.handleGamepadButton(button);
-    });
+      this.handleGamepadButton(button)
+    })
   }
 
   update() {
     // Handle keyboard input
     if (this.cursors?.left.isDown || this.wasd?.A.isDown) {
-      this.player.moveLeft();
+      this.player.moveLeft()
     }
   }
 }
@@ -197,28 +197,28 @@ class GameScene extends Phaser.Scene {
 
 ```typescript
 interface GameSaveData {
-  level: number;
-  score: number;
+  level: number
+  score: number
   playerStats: {
-    health: number;
-    lives: number;
-  };
+    health: number
+    lives: number
+  }
 }
 
 class SaveManager {
-  private static SAVE_KEY = 'game_save_data';
+  private static SAVE_KEY = 'game_save_data'
 
   static save(data: GameSaveData): void {
-    localStorage.setItem(this.SAVE_KEY, JSON.stringify(data));
+    localStorage.setItem(this.SAVE_KEY, JSON.stringify(data))
   }
 
   static load(): GameSaveData | null {
-    const data = localStorage.getItem(this.SAVE_KEY);
-    return data ? JSON.parse(data) : null;
+    const data = localStorage.getItem(this.SAVE_KEY)
+    return data ? JSON.parse(data) : null
   }
 
   static clear(): void {
-    localStorage.removeItem(this.SAVE_KEY);
+    localStorage.removeItem(this.SAVE_KEY)
   }
 }
 ```
@@ -275,33 +275,33 @@ project/
 
 ```typescript
 // Player.test.ts
-import { Player } from '../entities/Player';
+import { Player } from '../entities/Player'
 
 describe('Player', () => {
-  let player: Player;
+  let player: Player
 
   beforeEach(() => {
     // Mock Phaser scene
     const mockScene = {
       add: { sprite: jest.fn() },
       physics: { add: { sprite: jest.fn() } },
-    } as any;
+    } as any
 
-    player = new Player(mockScene, 0, 0);
-  });
+    player = new Player(mockScene, 0, 0)
+  })
 
   test('takes damage correctly', () => {
-    player.health = 100;
-    player.takeDamage(20);
-    expect(player.health).toBe(80);
-  });
+    player.health = 100
+    player.takeDamage(20)
+    expect(player.health).toBe(80)
+  })
 
   test('dies when health reaches zero', () => {
-    player.health = 10;
-    player.takeDamage(20);
-    expect(player.alive).toBe(false);
-  });
-});
+    player.health = 10
+    player.takeDamage(20)
+    expect(player.alive).toBe(false)
+  })
+})
 ```
 
 **E2E Testing:**
@@ -355,7 +355,7 @@ export default defineConfig({
       },
     },
   },
-});
+})
 ```
 
 ---
@@ -435,9 +435,9 @@ const config: Phaser.Types.Core.GameConfig = {
     arcade: { gravity: { y: 300 }, debug: false },
   },
   scene: [PreloadScene, MainMenuScene, GameScene, GameOverScene],
-};
+}
 
-const game = new Phaser.Game(config);
+const game = new Phaser.Game(config)
 ```
 
 ### PixiJS
@@ -446,40 +446,40 @@ const game = new Phaser.Game(config);
 const app = new PIXI.Application({
   width: 800,
   height: 600,
-  backgroundColor: 0x1099bb,
-});
+  backgroundColor: 0x1099BB,
+})
 
-document.body.appendChild(app.view);
+document.body.appendChild(app.view)
 
-const sprite = PIXI.Sprite.from('assets/player.png');
-app.stage.addChild(sprite);
+const sprite = PIXI.Sprite.from('assets/player.png')
+app.stage.addChild(sprite)
 
 app.ticker.add((delta) => {
-  sprite.rotation += 0.01 * delta;
-});
+  sprite.rotation += 0.01 * delta
+})
 ```
 
 ### Three.js
 
 ```typescript
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer();
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
+const renderer = new THREE.WebGLRenderer()
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
+renderer.setSize(window.innerWidth, window.innerHeight)
+document.body.appendChild(renderer.domElement)
 
-const geometry = new THREE.BoxGeometry();
-const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-const cube = new THREE.Mesh(geometry, material);
-scene.add(cube);
+const geometry = new THREE.BoxGeometry()
+const material = new THREE.MeshBasicMaterial({ color: 0x00FF00 })
+const cube = new THREE.Mesh(geometry, material)
+scene.add(cube)
 
 function animate() {
-  requestAnimationFrame(animate);
-  cube.rotation.x += 0.01;
-  renderer.render(scene, camera);
+  requestAnimationFrame(animate)
+  cube.rotation.x += 0.01
+  renderer.render(scene, camera)
 }
-animate();
+animate()
 ```
 
 ---

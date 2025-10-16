@@ -1,4 +1,4 @@
-import type { ContactDbRecord, ContactInsertData, ContactUpdateData, AppMetadata } from '../src/services/db/types'
+import type { AppMetadata, ContactDbRecord, ContactInsertData, ContactUpdateData } from '../src/services/db/types'
 
 /**
  * Electron API 定义
@@ -11,9 +11,9 @@ export interface ElectronAPI {
     getAll: (includeDeleted?: boolean) => Promise<ContactDbRecord[]>
 
     // 写入操作
-    insert: (contact: ContactInsertData) => Promise<number>  // 返回新记录的 id
+    insert: (contact: ContactInsertData) => Promise<number> // 返回新记录的 id
     update: (nickname: string, updates: ContactUpdateData) => Promise<void>
-    delete: (nickname: string, soft?: boolean) => Promise<void>  // soft=true 软删除
+    delete: (nickname: string, soft?: boolean) => Promise<void> // soft=true 软删除
     rename: (oldNickname: string, newNickname: string) => Promise<void>
 
     // 批量操作

@@ -1,6 +1,6 @@
+const path = require('node:path')
 const Database = require('better-sqlite3')
 const { app } = require('electron')
-const path = require('node:path')
 
 /**
  * 联系人数据库
@@ -128,7 +128,7 @@ class ContactDatabase {
       now,
       now,
       JSON.stringify(contact.tags || []),
-      now
+      now,
     )
 
     return result.lastInsertRowid
@@ -158,7 +158,8 @@ class ContactDatabase {
       values.push(updates.usageCount)
     }
 
-    if (fields.length === 0) return
+    if (fields.length === 0)
+      return
 
     fields.push('updated_at = ?')
     values.push(Date.now())
@@ -171,7 +172,8 @@ class ContactDatabase {
 
   /**
    * 删除联系人
-   * @param soft 是否软删除（默认硬删除）
+   * @param {string} nickname - 联系人昵称
+   * @param {boolean} soft - 是否软删除（默认硬删除）
    */
   delete(nickname, soft = false) {
     if (soft) {
@@ -181,7 +183,8 @@ class ContactDatabase {
         WHERE nickname = ?
       `)
       stmt.run(Date.now(), nickname)
-    } else {
+    }
+    else {
       const stmt = this.db.prepare('DELETE FROM contacts WHERE nickname = ?')
       stmt.run(nickname)
     }
@@ -272,7 +275,7 @@ class ContactDatabase {
       tags: JSON.parse(row.tags),
       isDeleted: row.is_deleted === 1,
       updatedAt: row.updated_at,
-      version: row.version
+      version: row.version,
     }
   }
 }
