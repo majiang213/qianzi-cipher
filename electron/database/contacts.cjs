@@ -1,4 +1,5 @@
 const path = require('node:path')
+const fs = require('node:fs')
 const Database = require('better-sqlite3')
 const { app } = require('electron')
 
@@ -8,7 +9,22 @@ const { app } = require('electron')
  */
 class ContactDatabase {
   constructor() {
-    this.dbPath = path.join(app.getPath('userData'), 'contacts.db')
+    // 在开发模式下，Electron 默认使用 "Electron" 作为目录名
+    // 在生产模式下（打包后），会自动使用 package.json 的 name 字段
+    let userDataPath = app.getPath('userData')
+
+    // 仅在开发模式下需要手动指定目录名
+    if (!app.isPackaged && app.getName() === 'Electron') {
+      const parentDir = path.dirname(userDataPath)
+      userDataPath = path.join(parentDir, 'translate-ha-jimi')
+
+      // 确保目录存在
+      if (!fs.existsSync(userDataPath)) {
+        fs.mkdirSync(userDataPath, { recursive: true })
+      }
+    }
+
+    this.dbPath = path.join(userDataPath, 'contacts.db')
     this.db = new Database(this.dbPath)
     this.initializeDatabase()
   }

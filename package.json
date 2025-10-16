@@ -49,5 +49,41 @@
     "vite": "^7.0.4",
     "vue-tsc": "^2.2.12",
     "wait-on": "^9.0.1"
+  },
+  "build": {
+    "appId": "com.mj.translate-ha-jimi",
+    "productName": "哈基密语",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "electron/assets/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "electron/assets/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility"
+    },
+    "npmRebuild": true,
+    "buildDependenciesFromSource": true
   }
 }

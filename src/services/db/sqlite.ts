@@ -2,7 +2,7 @@ import type { ContactDbRecord, ContactInsertData, ContactUpdateData } from './ty
 import { decryptContactKey, encryptContactKey } from './crypto'
 
 /**
- * 联系人密钥信息（用于内存 Map，与 contactStore 兼容）
+ * 联系人密钥信息（用于内存 Map，与 contactService 兼容）
  */
 export interface ContactKeyInfo {
   key: Uint8Array
@@ -74,7 +74,7 @@ class SqliteStorageService {
     tags: string[] = [],
   ): Promise<number> {
     // 加密密钥
-    const encrypted = await encryptContactKey(key, password)
+    const encrypted = await encryptContactKey(key as Uint8Array<ArrayBuffer>, password)
 
     const insertData: ContactInsertData = {
       nickname,

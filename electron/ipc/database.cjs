@@ -119,7 +119,19 @@ function registerDatabaseHandlers() {
     }
   })
 
+  // 获取数据库路径
+  ipcMain.handle('contactDb:getDbPath', async () => {
+    try {
+      return contactDb.dbPath
+    }
+    catch (error) {
+      console.error('Error in contactDb:getDbPath:', error)
+      throw error
+    }
+  })
+
   console.log('✓ 数据库 IPC handlers 已注册')
+  console.log('数据库路径:', contactDb.dbPath)
 }
 
 module.exports = { registerDatabaseHandlers }

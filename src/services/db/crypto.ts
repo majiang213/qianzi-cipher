@@ -1,10 +1,10 @@
 import type { EncryptedContactData } from './types'
 
 /**
- * 将 ArrayBuffer 转换为 Base64 字符串
+ * 将 ArrayBuffer 或 Uint8Array 转换为 Base64 字符串
  */
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer)
+function arrayBufferToBase64(buffer: ArrayBuffer | Uint8Array): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)
   let binary = ''
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i])
@@ -31,12 +31,12 @@ function base64ToUint8Array(base64: string): Uint8Array {
  * @returns 加密后的数据（encryptedKey, IV, salt）
  */
 export async function encryptContactKey(
-  key: Uint8Array,
+  key: Uint8Array<ArrayBuffer>,
   password: string,
 ): Promise<EncryptedContactData> {
   // 1. 生成随机 salt 和 IV
-  const salt = crypto.getRandomValues(new Uint8Array(16))
-  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const salt = crypto.getRandomValues(new Uint8Array(16)) as Uint8Array<ArrayBuffer>
+  const iv = crypto.getRandomValues(new Uint8Array(12)) as Uint8Array<ArrayBuffer>
 
   // 2. 导入密码为密钥材料
   const passwordKey = await crypto.subtle.importKey(
@@ -86,9 +86,9 @@ export async function decryptContactKey(
   password: string,
 ): Promise<Uint8Array> {
   // 1. 解码 Base64 数据
-  const encryptedKey = base64ToUint8Array(encryptedData.encryptedKey)
-  const iv = base64ToUint8Array(encryptedData.keyIv)
-  const salt = base64ToUint8Array(encryptedData.keySalt)
+  const encryptedKey = base64ToUint8Array(encryptedData.encryptedKey) as Uint8Array<ArrayBuffer>
+  const iv = base64ToUint8Array(encryptedData.keyIv) as Uint8Array<ArrayBuffer>
+  const salt = base64ToUint8Array(encryptedData.keySalt) as Uint8Array<ArrayBuffer>
 
   // 2. 导入密码为密钥材料
   const passwordKey = await crypto.subtle.importKey(

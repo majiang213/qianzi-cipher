@@ -19,9 +19,9 @@
           </h1>
         </div>
         <div class="navbar-right">
-          <div class="status-indicator" :class="{ 'status-unlocked': contactStore.hasAuth }">
+          <div class="status-indicator" :class="{ 'status-unlocked': isUnlocked }">
             <span class="status-dot" />
-            <span class="status-label">{{ contactStore.hasAuth ? '已解锁' : '已锁定' }}</span>
+            <span class="status-label">{{ isUnlocked ? '已解锁' : '已锁定' }}</span>
           </div>
           <n-button text class="nav-text-button" @click="handlePasswordAction">
             {{ getPasswordButtonText() }}
@@ -39,12 +39,12 @@
       <div class="sidebar-header">
         <div class="header-title">
           <h2>联系人</h2>
-          <span class="contact-count">{{ Array.isArray(contactStore.getContactList()) ? contactStore.getContactList().length : 0 }}</span>
+          <span class="contact-count">{{ Array.isArray(contactService.getContactList()) ? contactService.getContactList().length : 0 }}</span>
         </div>
         <n-button
           circle
           type="primary"
-          :disabled="!contactStore.hasAuth"
+          :disabled="!isUnlocked"
           class="add-contact-btn"
           @click="startAddContact"
         >
@@ -57,7 +57,7 @@
       <!-- 联系人列表区域 -->
       <div class="contacts-wrapper">
         <!-- 搜索和过滤区域 -->
-        <div v-if="contactStore.hasAuth && Array.isArray(contactStore.getContactList()) && contactStore.getContactList().length > 0" class="search-filter-section">
+        <div v-if="isUnlocked && Array.isArray(contactService.getContactList()) && contactService.getContactList().length > 0" class="search-filter-section">
           <n-input
             v-model:value="searchKeyword"
             placeholder="搜索联系人"
@@ -92,20 +92,20 @@
         </div>
 
         <!-- 空状态 -->
-        <div v-if="!contactStore.hasAuth || (Array.isArray(contactStore.getContactList()) && contactStore.getContactList().length === 0)" class="empty-state">
+        <div v-if="!isUnlocked || (Array.isArray(contactService.getContactList()) && contactService.getContactList().length === 0)" class="empty-state">
           <div class="empty-illustration">
             <div class="empty-circle">
               <span class="empty-icon">👤</span>
             </div>
           </div>
           <h3 class="empty-title">
-            {{ contactStore.hasAuth ? '暂无联系人' : '请先解锁' }}
+            {{ isUnlocked ? '暂无联系人' : '请先解锁' }}
           </h3>
           <p class="empty-description">
-            {{ contactStore.hasAuth ? '添加联系人开始端到端加密对话' : '解锁后查看您的联系人列表' }}
+            {{ isUnlocked ? '添加联系人开始端到端加密对话' : '解锁后查看您的联系人列表' }}
           </p>
           <n-button
-            v-if="contactStore.hasAuth"
+            v-if="isUnlocked"
             type="primary"
             size="large"
             class="empty-action-btn"
@@ -116,7 +116,7 @@
         </div>
 
         <!-- 联系人列表 -->
-        <div v-else-if="Array.isArray(contactStore.getContactList())" class="contacts-list">
+        <div v-else-if="Array.isArray(contactService.getContactList())" class="contacts-list">
           <div
             v-for="contact in filteredContactList"
             :key="contact"
@@ -448,8 +448,11 @@ import { TextCompressService } from '@/services/textCompressService'
 import { debounce } from '@/utils/debounce'
 import { HaJimiEncodeUtil } from '@/utils/haJimiEncodeUtil'
 
-const contactStore = contactService
 const message = useMessage()
+
+// 初始化状态
+const hasContactsInDb = ref(false) // 数据库是否有联系人
+const isUnlocked = ref(false) // 是否已解锁
 
 // 对话框状态
 const showPasswordDialog = ref(false)
@@ -524,7 +527,7 @@ function validateAndParseInvitation(invitationCode: string): {
 
 // 获取联系人备注
 function getContactNote(contact: string): string {
-  const info = contactStore.getContactInfo(contact)
+  const info = contactService.getContactInfo(contact)
   if (info === 'access_denied' || info === 'null_user') {
     return ''
   }
@@ -533,7 +536,7 @@ function getContactNote(contact: string): string {
 
 // 判断是否为星标联系人
 function isStarred(contact: string): boolean {
-  const info = contactStore.getContactInfo(contact)
+  const info = contactService.getContactInfo(contact)
   if (info === 'access_denied' || info === 'null_user') {
     return false
   }
@@ -542,7 +545,7 @@ function isStarred(contact: string): boolean {
 
 // 切换星标状态
 async function toggleStar(contact: string) {
-  const info = contactStore.getContactInfo(contact)
+  const info = contactService.getContactInfo(contact)
   if (info === 'access_denied' || info === 'null_user') {
     return
   }
@@ -559,16 +562,16 @@ async function toggleStar(contact: string) {
     message.success('已加星标')
   }
 
-  await contactStore.updateTags(contact, tags)
+  await contactService.updateTags(contact, tags)
 }
 
 // 过滤后的联系人列表（搜索 + 过滤 + 排序，星标优先）
 const filteredContactList = computed(() => {
-  if (!Array.isArray(contactStore.getContactList())) {
+  if (!Array.isArray(contactService.getContactList())) {
     return []
   }
 
-  let list = [...contactStore.getContactList()]
+  let list = [...contactService.getContactList()]
 
   // 搜索过滤
   if (searchKeyword.value.trim()) {
@@ -582,7 +585,7 @@ const filteredContactList = computed(() => {
   // 标签过滤
   if (selectedTag.value) {
     list = list.filter((contact) => {
-      const info = contactStore.getContactInfo(contact)
+      const info = contactService.getContactInfo(contact)
       if (info === 'access_denied' || info === 'null_user') {
         return false
       }
@@ -628,7 +631,7 @@ function validateContactName(name: string): string {
   }
 
   // 检查是否已存在
-  const contactList = contactStore.getContactList()
+  const contactList = contactService.getContactList()
   if (Array.isArray(contactList) && contactList.includes(trimmed)) {
     return '联系人名称已存在'
   }
@@ -709,25 +712,41 @@ watch(receivedInvitation, (newVal) => {
 
 // 智能密码处理方法
 function getPasswordButtonText() {
-  if (contactStore.hasClear) {
+  // 如果已解锁，显示"锁定"
+  if (isUnlocked.value) {
+    return '锁定'
+  }
+  // 如果数据库没有联系人，显示"设置密码"
+  if (!hasContactsInDb.value) {
     return '设置密码'
   }
-  else if (contactStore.hasAuth) {
-    return '修改密码'
-  }
-  else {
-    return '解锁'
-  }
+  // 有联系人但未解锁，显示"解锁"
+  return '解锁'
 }
 
 function handlePasswordAction() {
-  if (contactStore.hasClear || contactStore.hasAuth) {
+  // 如果已解锁，执行锁定操作（清空内存数据）
+  if (isUnlocked.value) {
+    lockApp()
+    return
+  }
+
+  // 如果数据库没有联系人，显示"设置密码"对话框
+  if (!hasContactsInDb.value) {
     passwordDialogMode.value = 'set'
   }
   else {
+    // 有联系人但未解锁，显示"解锁"对话框
     passwordDialogMode.value = 'enter'
   }
   showPasswordDialog.value = true
+}
+
+// 锁定应用（只清空内存数据，不删除数据库）
+function lockApp() {
+  contactService.lock()
+  isUnlocked.value = false
+  message.info('已锁定，需要重新解锁才能访问联系人')
 }
 
 // 方法
@@ -744,9 +763,10 @@ async function handlePasswordSubmit() {
     }
 
     try {
-      const result = await contactStore.setPassword(newPassword.value, confirmPassword.value)
+      const result = await contactService.setPassword(newPassword.value, confirmPassword.value)
 
       if (result === 'success') {
+        isUnlocked.value = true // 设置密码成功后已解锁
         showPasswordDialog.value = false
         newPassword.value = ''
         confirmPassword.value = ''
@@ -774,9 +794,10 @@ async function handlePasswordSubmit() {
     }
 
     try {
-      const result = await contactStore.auth(enteredPassword.value)
+      const result = await contactService.auth(enteredPassword.value)
 
       if (result === 'success') {
+        isUnlocked.value = true // 解锁成功
         showPasswordDialog.value = false
         enteredPassword.value = ''
         message.success('解锁成功')
@@ -807,7 +828,7 @@ async function editContact(contact: string) {
   newContactName.value = contact
 
   // 加载联系人的备注
-  const info = contactStore.getContactInfo(contact)
+  const info = contactService.getContactInfo(contact)
   if (info !== 'access_denied' && info !== 'null_user') {
     editNote.value = info.note
   }
@@ -830,7 +851,7 @@ async function updateContact() {
 
     // 如果名称改变了，先重命名
     if (oldName !== newName) {
-      const renameResult = await contactStore.rename(oldName, newName)
+      const renameResult = await contactService.rename(oldName, newName)
       if (renameResult !== 'success') {
         if (renameResult === 'access_denied') {
           message.error('需要先解锁')
@@ -849,7 +870,7 @@ async function updateContact() {
     const targetName = newName
 
     // 更新备注
-    const noteResult = await contactStore.updateNote(targetName, editNote.value.trim())
+    const noteResult = await contactService.updateNote(targetName, editNote.value.trim())
     if (noteResult !== 'success') {
       message.error('备注更新失败')
       return
@@ -868,7 +889,7 @@ async function updateContact() {
 
 async function deleteContact(contact: string) {
   try {
-    const result = await contactStore.remove(contact)
+    const result = await contactService.remove(contact)
 
     if (result === 'success') {
       message.success('联系人删除成功')
@@ -889,8 +910,10 @@ function clearCache() {
   showResetConfirm.value = true
 }
 
-function confirmReset() {
-  contactStore.clear()
+async function confirmReset() {
+  await contactService.clear()
+  hasContactsInDb.value = false // 更新数据库状态
+  isUnlocked.value = false // 清除解锁状态
   showResetConfirm.value = false
   message.success('重置成功，所有数据已清除')
 }
@@ -937,10 +960,11 @@ async function addContactFromSend() {
   }
 
   try {
-    const result = await contactStore.setSecretKey(newContactName.value.trim(), temporarySharedKey)
+    const result = await contactService.setSecretKey(newContactName.value.trim(), temporarySharedKey)
 
     if (result === 'success') {
       message.success(`成功添加联系人: ${newContactName.value}`)
+      hasContactsInDb.value = true // 更新数据库状态
       cancelEdit()
     }
     else if (result === 'access_denied') {
@@ -1074,10 +1098,11 @@ async function finishAcceptInvitation() {
   }
 
   try {
-    const result = await contactStore.setSecretKey(newContactName.value.trim(), temporarySharedKey)
+    const result = await contactService.setSecretKey(newContactName.value.trim(), temporarySharedKey)
 
     if (result === 'success') {
       message.success(`成功添加联系人: ${newContactName.value}`)
+      hasContactsInDb.value = true // 更新数据库状态
       cancelEdit()
     }
     else if (result === 'access_denied') {
@@ -1099,10 +1124,14 @@ onMounted(async () => {
 
   // 初始化联系人服务（检查数据库状态）
   try {
-    await contactStore.init()
+    await contactService.init()
+    // 检查数据库是否有联系人
+    const contacts = await window.electron.contactDb.getAll(false)
+    hasContactsInDb.value = contacts.length > 0
   }
   catch (error) {
     console.error('联系人服务初始化失败:', error)
+    hasContactsInDb.value = false
   }
 
   // 预初始化加密服务

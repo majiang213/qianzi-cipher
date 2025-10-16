@@ -278,6 +278,16 @@ class ContactService {
   }
 
   /**
+   * 锁定（只清空内存数据，不删除数据库）
+   */
+  lock(): void {
+    this.contactMap.clear()
+    this.unlocked = false
+    this.password = ''
+    this.currentContact = ''
+  }
+
+  /**
    * 清空所有密钥数据（包括数据库）
    */
   async clear(): Promise<void> {
