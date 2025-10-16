@@ -164,6 +164,32 @@ contextBridge.exposeInMainWorld('electronAPI', {
 })
 
 /**
+ * 暴露联系人数据库 API (window.electron.contactDb)
+ */
+contextBridge.exposeInMainWorld('electron', {
+  contactDb: {
+    // 查询操作
+    getByNickname: (nickname) => ipcRenderer.invoke('contactDb:getByNickname', nickname),
+    getById: (id) => ipcRenderer.invoke('contactDb:getById', id),
+    getAll: (includeDeleted) => ipcRenderer.invoke('contactDb:getAll', includeDeleted),
+
+    // 写入操作
+    insert: (contact) => ipcRenderer.invoke('contactDb:insert', contact),
+    update: (nickname, updates) => ipcRenderer.invoke('contactDb:update', nickname, updates),
+    delete: (nickname, soft) => ipcRenderer.invoke('contactDb:delete', nickname, soft),
+    rename: (oldNickname, newNickname) => ipcRenderer.invoke('contactDb:rename', oldNickname, newNickname),
+
+    // 批量操作
+    insertBatch: (contacts) => ipcRenderer.invoke('contactDb:insertBatch', contacts),
+
+    // 元数据操作
+    getMetadata: (key) => ipcRenderer.invoke('contactDb:getMetadata', key),
+    setMetadata: (key, value) => ipcRenderer.invoke('contactDb:setMetadata', key, value),
+    getAllMetadata: () => ipcRenderer.invoke('contactDb:getAllMetadata'),
+  },
+})
+
+/**
  * 暴露Node.js环境信息 (只读)
  */
 contextBridge.exposeInMainWorld('nodeAPI', {

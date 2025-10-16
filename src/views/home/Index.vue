@@ -39,7 +39,7 @@
       <div class="sidebar-header">
         <div class="header-title">
           <h2>联系人</h2>
-          <span class="contact-count">{{ Array.isArray(contactStore.getContactList) ? contactStore.getContactList.length : 0 }}</span>
+          <span class="contact-count">{{ Array.isArray(contactStore.getContactList()) ? contactStore.getContactList().length : 0 }}</span>
         </div>
         <n-button
           circle
@@ -57,7 +57,7 @@
       <!-- 联系人列表区域 -->
       <div class="contacts-wrapper">
         <!-- 搜索和过滤区域 -->
-        <div v-if="contactStore.hasAuth && Array.isArray(contactStore.getContactList) && contactStore.getContactList.length > 0" class="search-filter-section">
+        <div v-if="contactStore.hasAuth && Array.isArray(contactStore.getContactList()) && contactStore.getContactList().length > 0" class="search-filter-section">
           <n-input
             v-model:value="searchKeyword"
             placeholder="搜索联系人"
@@ -92,7 +92,7 @@
         </div>
 
         <!-- 空状态 -->
-        <div v-if="!contactStore.hasAuth || (Array.isArray(contactStore.getContactList) && contactStore.getContactList.length === 0)" class="empty-state">
+        <div v-if="!contactStore.hasAuth || (Array.isArray(contactStore.getContactList()) && contactStore.getContactList().length === 0)" class="empty-state">
           <div class="empty-illustration">
             <div class="empty-circle">
               <span class="empty-icon">👤</span>
@@ -116,7 +116,7 @@
         </div>
 
         <!-- 联系人列表 -->
-        <div v-else-if="Array.isArray(contactStore.getContactList)" class="contacts-list">
+        <div v-else-if="Array.isArray(contactStore.getContactList())" class="contacts-list">
           <div
             v-for="contact in filteredContactList"
             :key="contact"
@@ -442,13 +442,13 @@ import {
   useMessage,
 } from 'naive-ui'
 import { computed, onMounted, ref, watch } from 'vue'
+import { contactService } from '@/services/contactService'
 import { SecureChatService } from '@/services/secureChatService'
 import { TextCompressService } from '@/services/textCompressService'
-import { useContactStore } from '@/stores/contactStore'
 import { debounce } from '@/utils/debounce'
 import { HaJimiEncodeUtil } from '@/utils/haJimiEncodeUtil'
 
-const contactStore = useContactStore()
+const contactStore = contactService
 const message = useMessage()
 
 // 对话框状态
@@ -564,11 +564,11 @@ async function toggleStar(contact: string) {
 
 // 过滤后的联系人列表（搜索 + 过滤 + 排序，星标优先）
 const filteredContactList = computed(() => {
-  if (!Array.isArray(contactStore.getContactList)) {
+  if (!Array.isArray(contactStore.getContactList())) {
     return []
   }
 
-  let list = [...contactStore.getContactList]
+  let list = [...contactStore.getContactList()]
 
   // 搜索过滤
   if (searchKeyword.value.trim()) {
@@ -628,7 +628,7 @@ function validateContactName(name: string): string {
   }
 
   // 检查是否已存在
-  const contactList = contactStore.getContactList
+  const contactList = contactStore.getContactList()
   if (Array.isArray(contactList) && contactList.includes(trimmed)) {
     return '联系人名称已存在'
   }
@@ -750,7 +750,10 @@ async function handlePasswordSubmit() {
         showPasswordDialog.value = false
         newPassword.value = ''
         confirmPassword.value = ''
-        message.success('密码设置成功')
+        message.success('密码设置成功，请添加第一个联系人')
+
+        // 立即打开添加联系人对话框
+        await startAddContact()
       }
       else if (result === 'fail') {
         message.error('两次密码不一致')
@@ -779,7 +782,18 @@ async function handlePasswordSubmit() {
         message.success('解锁成功')
       }
       else {
-        message.error('密码错误')
+        // 检查是否因为没有联系人而失败
+        const contacts = await window.electron.contactDb.getAll(false)
+        if (contacts.length === 0) {
+          message.error('数据库为空，请先添加联系人')
+          showPasswordDialog.value = false
+          enteredPassword.value = ''
+          // 引导添加联系人
+          await startAddContact()
+        }
+        else {
+          message.error('密码错误')
+        }
       }
     }
     catch {
@@ -1082,6 +1096,15 @@ async function finishAcceptInvitation() {
 onMounted(async () => {
   console.log('[Index.vue] 主页面组件已挂载，当前路由:', window.location.href, 'hash:', window.location.hash)
   document.title = '哈基密语 - 好友管理'
+
+  // 初始化联系人服务（检查数据库状态）
+  try {
+    await contactStore.init()
+  }
+  catch (error) {
+    console.error('联系人服务初始化失败:', error)
+  }
+
   // 预初始化加密服务
   try {
     await secureChatService.init()

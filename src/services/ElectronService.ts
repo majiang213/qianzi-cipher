@@ -6,7 +6,6 @@
  * @version 1.0
  * Create Time 2025/01/23
  */
-
 import type { AppInfo, ElectronAPI } from '@/types/electron'
 import { computed, ref } from 'vue'
 
@@ -171,9 +170,8 @@ class ElectronService {
   private async processTextEncryption(text: string): Promise<string> {
     try {
       // 获取联系人列表
-      const { useContactStore } = await import('@/stores/contactStore')
-      const contactStore = useContactStore()
-      const contactList = contactStore.getContactList
+      const { contactService } = await import('@/services/contactService')
+      const contactList = contactService.getContactList()
 
       // 检查联系人列表类型
       if (contactList === 'access_denied') {
@@ -210,9 +208,8 @@ class ElectronService {
   private async processTextDecryption(text: string): Promise<string> {
     try {
       // 获取联系人列表
-      const { useContactStore } = await import('@/stores/contactStore')
-      const contactStore = useContactStore()
-      const contactList = contactStore.getContactList
+      const { contactService } = await import('@/services/contactService')
+      const contactList = contactService.getContactList()
 
       // 检查联系人列表类型
       if (contactList === 'access_denied') {

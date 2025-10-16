@@ -216,7 +216,7 @@ declare global {
     /**
      * 联系人存储服务 (供Electron主进程检查解锁状态)
      */
-    useContactStore?: () => any
+    contactService?: any
 
     /**
      * 显示加密解密对话框

@@ -1,17 +1,15 @@
-import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import router from '@/router'
+import { contactService } from '@/services/contactService'
 import { electronService } from '@/services/electronService'
-import { useContactStore } from '@/stores/contactStore'
 import App from './App.vue'
 import './style.css'
 
 const app = createApp(App)
-  .use(createPinia())
   .use(router)
 
-// 暴露useContactStore到全局，供Electron主进程检查解锁状态
-window.useContactStore = useContactStore
+// 暴露 contactService 到全局，供 Electron 主进程检查解锁状态
+window.contactService = contactService
 
 // 初始化 Electron 服务
 if (electronService.isElectron()) {

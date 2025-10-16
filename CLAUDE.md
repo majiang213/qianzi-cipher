@@ -30,7 +30,7 @@ This is "哈基密语" (HaJimi Cipher) - an end-to-end encrypted chat tool that 
 
 #### Frontend Architecture
 - **Vue 3** with **TypeScript** and **Vite**
-- **Pinia** for state management (stores in `src/stores/`)
+- **Service-based** state management (services in `src/services/`)
 - **Vue Router** with auto-generated routes
 - **Naive UI** component library
 - Responsive design with separate PC/Phone components
@@ -45,8 +45,9 @@ This is "哈基密语" (HaJimi Cipher) - an end-to-end encrypted chat tool that 
 - Views follow pattern: `src/views/{section}/Index.vue` for main entry points
 - Responsive components: `{Component}PC.vue` and `{Component}Phone.vue`
 - Common components in `src/components/common/`
-- Services in `src/service/`
+- Services in `src/services/` (contactService, electronService, etc.)
 - Utilities in `src/utils/`
+- Database layer in `src/services/db/` (SQLite storage with encryption)
 
 ### Deployment
 - CI/CD via GitHub Actions on tag push (`v*`)

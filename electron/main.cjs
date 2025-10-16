@@ -11,6 +11,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const process = require('node:process')
 const { app, BrowserWindow, Menu, globalShortcut, ipcMain, clipboard, Tray, nativeImage, shell } = require('electron')
+const { registerDatabaseHandlers } = require('./ipc/database.cjs')
 
 // 判断是否为开发环境
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
@@ -427,6 +428,9 @@ class HaJimiDesktopApp {
         return []
       }
     })
+
+    // 注册数据库 IPC handlers
+    registerDatabaseHandlers()
   }
 
   /**
@@ -679,12 +683,12 @@ class HaJimiDesktopApp {
       unlocked = await this.mainWindow.webContents.executeJavaScript(`
         (() => {
           try {
-            if (typeof window.useContactStore === 'function') {
-              const store = window.useContactStore()
+            if (window.contactService) {
+              const store = window.contactService
               console.log('[渲染进程] store.hasAuth =', store.hasAuth)
               return store.hasAuth || false
             }
-            console.log('[渲染进程] useContactStore 函数不存在')
+            console.log('[渲染进程] contactService 不存在')
             return false
           } catch (e) {
             console.log('[渲染进程] 检查解锁状态异常:', e.message)
@@ -890,10 +894,10 @@ class HaJimiDesktopApp {
     try {
       const result = await this.mainWindow.webContents.executeJavaScript(`
         (() => {
-          if (typeof window.useContactStore === 'function') {
-            const store = window.useContactStore()
+          if (window.contactService) {
+            const store = window.contactService
             console.log('[主窗口] getContactListWithKeys: store.hasAuth =', store.hasAuth)
-            const list = store.getContactList
+            const list = store.getContactList()
             console.log('[主窗口] getContactListWithKeys: list =', list)
 
             if (list === 'access_denied' || !Array.isArray(list)) {
@@ -916,7 +920,7 @@ class HaJimiDesktopApp {
             console.log('[主窗口] getContactListWithKeys: 成功获取', contacts.length, '个联系人')
             return contacts
           }
-          console.log('[主窗口] getContactListWithKeys: useContactStore 不存在')
+          console.log('[主窗口] getContactListWithKeys: contactService 不存在')
           return []
         })()
       `)

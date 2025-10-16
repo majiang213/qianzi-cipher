@@ -25,7 +25,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           // 将Vue相关库打包到vendor chunk
-          vendor: ['vue', 'vue-router', 'pinia'],
+          vendor: ['vue', 'vue-router'],
           // 将UI库单独打包
           ui: ['naive-ui'],
           // 将加密相关库单独打包
@@ -63,7 +63,6 @@ export default defineConfig({
     include: [
       'vue',
       'vue-router',
-      'pinia',
       'naive-ui',
     ],
     exclude: [

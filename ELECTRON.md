@@ -126,7 +126,8 @@
 ### 前端框架
 - **Vue 3** + **TypeScript**：现代化响应式界面
 - **Naive UI**：美观的组件库
-- **Pinia**：状态管理
+- **Service Classes**：纯 TypeScript 状态管理
+- **SQLite**：本地数据库存储（better-sqlite3）
 - **Vite**：快速构建工具
 
 ### Electron 集成
