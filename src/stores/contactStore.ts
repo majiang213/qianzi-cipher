@@ -1,7 +1,6 @@
 import type { ComputedRef } from 'vue'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-
 import { SecureChatService } from '@/services/secureChatService'
 
 /**
