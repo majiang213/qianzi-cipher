@@ -55,7 +55,7 @@ export default defineConfig({
   // 环境变量定义
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '1.0.0'),
-    __IS_ELECTRON__: JSON.stringify(isElectron),
+    __IS_ELECTRON__: isElectron, // 直接使用布尔值，不要 JSON.stringify
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
   },
   // 优化依赖预构建

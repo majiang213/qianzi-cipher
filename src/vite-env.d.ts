@@ -18,3 +18,8 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+// Vite define 全局常量类型声明
+declare const __IS_ELECTRON__: boolean
+declare const __APP_VERSION__: string
+declare const __BUILD_TIME__: string

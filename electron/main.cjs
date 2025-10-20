@@ -284,19 +284,7 @@ class HaJimiDesktopApp {
         ],
       },
       {
-        label: '编辑',
-        submenu: [
-          { role: 'undo', label: '撤销' },
-          { role: 'redo', label: '重做' },
-          { type: 'separator' },
-          { role: 'cut', label: '剪切' },
-          { role: 'copy', label: '复制' },
-          { role: 'paste', label: '粘贴' },
-          { role: 'selectall', label: '全选' },
-        ],
-      },
-      {
-        label: '加密',
+        label: '快捷操作',
         submenu: [
           {
             label: '快速加密',
@@ -308,13 +296,6 @@ class HaJimiDesktopApp {
             accelerator: 'CommandOrControl+Shift+D',
             click: () => this.decryptClipboard(),
           },
-        ],
-      },
-      {
-        label: '窗口',
-        submenu: [
-          { role: 'minimize', label: '最小化' },
-          { role: 'close', label: '关闭' },
         ],
       },
     ]
@@ -805,25 +786,17 @@ class HaJimiDesktopApp {
       }
     })
 
-    // 加载窗口页面 (使用 History 模式，不需要 #)
+    // 加载窗口页面 (使用 Hash 模式)
     if (isDev) {
-      const url = 'http://localhost:5173/hajimi/crypto-window'
+      const url = 'http://localhost:5173/#/crypto-window'
       console.log('[DEBUG] 加载窗口页面:', url)
       cryptoWindow.loadURL(url)
     }
     else {
-      // 生产环境需要使用 loadURL 因为是 History 模式
-      const url = `file://${path.join(__dirname, '../dist/index.html')}`
-      console.log('[DEBUG] 加载窗口页面:', url, '(生产环境将通过 router 跳转到 /crypto-window)')
+      // 生产环境使用 Hash 模式，直接加载带 hash 的 URL
+      const url = `file://${path.join(__dirname, '../dist/index.html')}#/crypto-window`
+      console.log('[DEBUG] 加载窗口页面:', url)
       cryptoWindow.loadURL(url)
-      // 加载后通过 router 导航到正确路径
-      cryptoWindow.webContents.once('did-finish-load', () => {
-        cryptoWindow.webContents.executeJavaScript(`
-          if (window.__ROUTER__) {
-            window.__ROUTER__.push('/crypto-window')
-          }
-        `)
-      })
     }
 
     // 窗口准备显示时立即显示，然后发送已获取的数据
