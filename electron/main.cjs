@@ -39,6 +39,11 @@ class HaJimiDesktopApp {
   setupAppEvents() {
     // 应用准备就绪
     app.whenReady().then(() => {
+      // 隐藏 Dock 图标（macOS）
+      if (process.platform === 'darwin') {
+        app.dock.hide()
+      }
+
       this.createMainWindow()
       this.createTray()
       this.createMenuBar()
@@ -51,10 +56,16 @@ class HaJimiDesktopApp {
       }
     })
 
-    // 应用激活 (macOS)
+    // 应用激活 (macOS) - 点击 Dock 图标时触发
     app.on('activate', () => {
+      console.log('[activate] Dock 图标被点击')
       if (BrowserWindow.getAllWindows().length === 0) {
+        console.log('[activate] 没有窗口，创建新窗口')
         this.createMainWindow()
+      }
+      else {
+        console.log('[activate] 窗口已存在，显示主窗口')
+        this.showMainWindow()
       }
     })
 
@@ -131,6 +142,12 @@ class HaJimiDesktopApp {
     // 窗口准备显示
     this.mainWindow.once('ready-to-show', () => {
       console.log('窗口准备就绪，正在显示...')
+
+      // 显示 Dock 图标（macOS）
+      if (process.platform === 'darwin') {
+        app.dock.show()
+      }
+
       this.mainWindow.show()
       this.mainWindow.focus()
       this.mainWindow.setAlwaysOnTop(true)
@@ -185,6 +202,9 @@ class HaJimiDesktopApp {
       if (!this.isQuitting && process.platform === 'darwin') {
         event.preventDefault()
         this.mainWindow.hide()
+
+        // 隐藏 Dock 图标
+        app.dock.hide()
       }
     })
 
@@ -213,8 +233,12 @@ class HaJimiDesktopApp {
    * 创建系统托盘
    */
   createTray() {
+    console.log('[createTray] 开始创建系统托盘')
     const trayIcon = this.getAppIcon()
+    console.log('[createTray] 图标已获取:', trayIcon)
+
     this.tray = new Tray(trayIcon)
+    console.log('[createTray] Tray 对象已创建')
 
     const contextMenu = Menu.buildFromTemplate([
       {
@@ -249,10 +273,19 @@ class HaJimiDesktopApp {
     this.tray.setContextMenu(contextMenu)
     this.tray.setToolTip('哈基密语 - 端到端加密通信')
 
+    // macOS 上显示标题（可选）
+    if (process.platform === 'darwin') {
+      this.tray.setTitle('哈')
+      console.log('[createTray] 已设置托盘标题文字')
+    }
+
     // 点击托盘图标
     this.tray.on('click', () => {
+      console.log('[托盘] 图标被点击')
       this.showMainWindow()
     })
+
+    console.log('[createTray] 托盘创建完成')
   }
 
   /**
@@ -269,9 +302,27 @@ class HaJimiDesktopApp {
           },
           { type: 'separator' },
           {
+            label: '关闭窗口',
+            accelerator: 'CommandOrControl+W',
+            click: () => {
+              if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+                this.mainWindow.close()
+              }
+            },
+          },
+          {
             label: '隐藏',
             accelerator: 'CommandOrControl+H',
-            click: () => this.mainWindow?.hide(),
+            click: () => {
+              if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+                this.mainWindow.hide()
+
+                // 隐藏 Dock 图标
+                if (process.platform === 'darwin') {
+                  app.dock.hide()
+                }
+              }
+            },
           },
           {
             label: '退出',
@@ -462,14 +513,31 @@ class HaJimiDesktopApp {
    * 显示主窗口
    */
   showMainWindow() {
-    if (this.mainWindow) {
+    console.log('[showMainWindow] 被调用')
+    console.log('[showMainWindow] mainWindow 存在:', !!this.mainWindow)
+    console.log('[showMainWindow] mainWindow 已销毁:', this.mainWindow ? this.mainWindow.isDestroyed() : 'N/A')
+
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
+      console.log('[showMainWindow] 窗口存在且未销毁')
+      console.log('[showMainWindow] 窗口可见:', this.mainWindow.isVisible())
+      console.log('[showMainWindow] 窗口最小化:', this.mainWindow.isMinimized())
+
+      // 显示 Dock 图标（macOS）
+      if (process.platform === 'darwin') {
+        app.dock.show()
+      }
+
       if (this.mainWindow.isMinimized()) {
+        console.log('[showMainWindow] 恢复最小化窗口')
         this.mainWindow.restore()
       }
+      console.log('[showMainWindow] 显示并聚焦窗口')
       this.mainWindow.show()
       this.mainWindow.focus()
     }
     else {
+      console.log('[showMainWindow] 窗口不存在或已销毁，重新创建')
+      this.mainWindow = null
       this.createMainWindow()
     }
   }
@@ -478,15 +546,21 @@ class HaJimiDesktopApp {
    * 切换主窗口显示/隐藏
    */
   toggleMainWindow() {
-    if (this.mainWindow) {
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       if (this.mainWindow.isVisible()) {
         this.mainWindow.hide()
+
+        // 隐藏 Dock 图标（macOS）
+        if (process.platform === 'darwin') {
+          app.dock.hide()
+        }
       }
       else {
         this.showMainWindow()
       }
     }
     else {
+      this.mainWindow = null
       this.createMainWindow()
     }
   }
@@ -651,10 +725,11 @@ class HaJimiDesktopApp {
   async showCryptoDialog(mode) {
     console.log(`[DEBUG] showCryptoDialog 被调用, mode=${mode}`)
 
-    // 检查主窗口是否存在
-    if (!this.mainWindow) {
-      console.log('[DEBUG] 主窗口不存在')
+    // 检查主窗口是否存在且未被销毁
+    if (!this.mainWindow || this.mainWindow.isDestroyed()) {
+      console.log('[DEBUG] 主窗口不存在或已销毁')
       this.showNotification('主应用未启动')
+      this.showMainWindow()
       return
     }
 
@@ -688,11 +763,13 @@ class HaJimiDesktopApp {
       console.log('[DEBUG] 应用未解锁，显示通知并聚焦主窗口')
       this.showNotification('请先在主窗口中解锁应用')
       // 聚焦主窗口
-      if (this.mainWindow.isMinimized()) {
-        this.mainWindow.restore()
+      if (!this.mainWindow.isDestroyed()) {
+        if (this.mainWindow.isMinimized()) {
+          this.mainWindow.restore()
+        }
+        this.mainWindow.show()
+        this.mainWindow.focus()
       }
-      this.mainWindow.show()
-      this.mainWindow.focus()
       return
     }
 
@@ -864,6 +941,11 @@ class HaJimiDesktopApp {
    * 获取联系人列表（包含密钥）
    */
   async getContactListWithKeys() {
+    if (!this.mainWindow || this.mainWindow.isDestroyed()) {
+      console.error('主窗口不存在或已销毁')
+      return []
+    }
+
     try {
       const result = await this.mainWindow.webContents.executeJavaScript(`
         (() => {
@@ -911,7 +993,7 @@ class HaJimiDesktopApp {
    */
   setAppUnlocked(unlocked) {
     this.isAppUnlocked = unlocked
-    if (this.mainWindow) {
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.webContents.send('app-unlocked-state-changed', unlocked)
     }
   }
@@ -920,8 +1002,8 @@ class HaJimiDesktopApp {
    * 处理文本加密/解密
    */
   async processText(text, action) {
-    if (!this.mainWindow) {
-      throw new Error('主窗口不存在')
+    if (!this.mainWindow || this.mainWindow.isDestroyed()) {
+      throw new Error('主窗口不存在或已销毁')
     }
 
     const result = await ipcMain.invoke(`${action}-text`, text)
@@ -933,7 +1015,7 @@ class HaJimiDesktopApp {
    */
   showNotification(message) {
     // 使用系统通知
-    if (this.mainWindow) {
+    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.webContents.send('show-notification', message)
     }
   }
@@ -956,6 +1038,54 @@ class HaJimiDesktopApp {
    * 获取应用图标
    */
   getAppIcon() {
+    // 对于 macOS 托盘图标，创建一个简单的单色图标
+    if (process.platform === 'darwin') {
+      console.log('[getAppIcon] 创建 macOS 托盘图标')
+
+      // 创建一个简单的黑色方块作为托盘图标（22x22像素，macOS 推荐尺寸）
+      // 使用 Canvas 创建一个简单图标
+      const size = 22
+      const canvas = {
+        width: size,
+        height: size,
+        data: Buffer.alloc(size * size * 4)
+      }
+
+      // 填充一个简单的黑色圆形
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const dx = x - size / 2
+          const dy = y - size / 2
+          const distance = Math.sqrt(dx * dx + dy * dy)
+
+          const index = (y * size + x) * 4
+          if (distance < size / 2 - 2) {
+            // 黑色圆形
+            canvas.data[index] = 0     // R
+            canvas.data[index + 1] = 0 // G
+            canvas.data[index + 2] = 0 // B
+            canvas.data[index + 3] = 255 // A
+          } else {
+            // 透明
+            canvas.data[index] = 0
+            canvas.data[index + 1] = 0
+            canvas.data[index + 2] = 0
+            canvas.data[index + 3] = 0
+          }
+        }
+      }
+
+      const icon = nativeImage.createFromBuffer(canvas.data, {
+        width: size,
+        height: size
+      })
+
+      // macOS 托盘图标应该是模板图标，这样会自动适应明暗主题
+      icon.setTemplateImage(true)
+      console.log('[getAppIcon] 图标创建完成，是否为空:', icon.isEmpty())
+      return icon
+    }
+
     const iconPath = path.join(__dirname, 'assets', 'icon.png')
 
     // 检查图标文件是否存在
