@@ -12,6 +12,7 @@ const path = require('node:path')
 const process = require('node:process')
 const { app, BrowserWindow, Menu, globalShortcut, ipcMain, clipboard, Tray, nativeImage, shell } = require('electron')
 const { registerDatabaseHandlers } = require('./ipc/database.cjs')
+const Buffer = require('node:buffer').Buffer
 
 // 判断是否为开发环境
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
@@ -1048,7 +1049,7 @@ class HaJimiDesktopApp {
       const canvas = {
         width: size,
         height: size,
-        data: Buffer.alloc(size * size * 4)
+        data: Buffer.alloc(size * size * 4),
       }
 
       // 填充一个简单的黑色圆形
@@ -1061,11 +1062,12 @@ class HaJimiDesktopApp {
           const index = (y * size + x) * 4
           if (distance < size / 2 - 2) {
             // 黑色圆形
-            canvas.data[index] = 0     // R
+            canvas.data[index] = 0 // R
             canvas.data[index + 1] = 0 // G
             canvas.data[index + 2] = 0 // B
             canvas.data[index + 3] = 255 // A
-          } else {
+          }
+          else {
             // 透明
             canvas.data[index] = 0
             canvas.data[index + 1] = 0
@@ -1077,7 +1079,7 @@ class HaJimiDesktopApp {
 
       const icon = nativeImage.createFromBuffer(canvas.data, {
         width: size,
-        height: size
+        height: size,
       })
 
       // macOS 托盘图标应该是模板图标，这样会自动适应明暗主题
