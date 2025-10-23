@@ -40,9 +40,10 @@ class HaJimiDesktopApp {
   setupAppEvents() {
     // 应用准备就绪
     app.whenReady().then(() => {
-      // 隐藏 Dock 图标（macOS）
-      if (process.platform === 'darwin') {
-        app.dock.hide()
+      // macOS 菜单栏应用设置（仅生产环境）
+      if (process.platform === 'darwin' && !isDev) {
+        // 设置为辅助应用（accessory），这样默认不显示在 Dock，但窗口激活时会显示菜单栏
+        app.setActivationPolicy('accessory')
       }
 
       this.createMainWindow()
@@ -144,9 +145,9 @@ class HaJimiDesktopApp {
     this.mainWindow.once('ready-to-show', () => {
       console.log('窗口准备就绪，正在显示...')
 
-      // 显示 Dock 图标（macOS）
-      if (process.platform === 'darwin') {
-        app.dock.show()
+      // 显示 Dock 图标和菜单栏（macOS，仅生产环境）
+      if (process.platform === 'darwin' && !isDev) {
+        app.setActivationPolicy('regular')
       }
 
       this.mainWindow.show()
@@ -204,8 +205,10 @@ class HaJimiDesktopApp {
         event.preventDefault()
         this.mainWindow.hide()
 
-        // 隐藏 Dock 图标
-        app.dock.hide()
+        // 切换为辅助应用模式，隐藏 Dock 图标和菜单栏（仅生产环境）
+        if (!isDev) {
+          app.setActivationPolicy('accessory')
+        }
       }
     })
 
@@ -227,6 +230,27 @@ class HaJimiDesktopApp {
     this.mainWindow.webContents.setWindowOpenHandler(({ url }) => {
       shell.openExternal(url)
       return { action: 'deny' }
+    })
+
+    // 添加上下文菜单支持（右键菜单）
+    this.mainWindow.webContents.on('context-menu', (e, params) => {
+      const { selectionText, isEditable } = params
+
+      // 如果是可编辑区域或有选中文本，显示上下文菜单
+      if (isEditable || selectionText) {
+        const contextMenu = Menu.buildFromTemplate([
+          { role: 'undo', label: '撤销', enabled: isEditable },
+          { role: 'redo', label: '重做', enabled: isEditable },
+          { type: 'separator' },
+          { role: 'cut', label: '剪切', enabled: isEditable && selectionText },
+          { role: 'copy', label: '复制', enabled: selectionText },
+          { role: 'paste', label: '粘贴', enabled: isEditable },
+          { type: 'separator' },
+          { role: 'selectAll', label: '全选' },
+        ])
+
+        contextMenu.popup()
+      }
     })
   }
 
@@ -318,9 +342,9 @@ class HaJimiDesktopApp {
               if (this.mainWindow && !this.mainWindow.isDestroyed()) {
                 this.mainWindow.hide()
 
-                // 隐藏 Dock 图标
-                if (process.platform === 'darwin') {
-                  app.dock.hide()
+                // 切换为辅助应用模式（仅生产环境）
+                if (process.platform === 'darwin' && !isDev) {
+                  app.setActivationPolicy('accessory')
                 }
               }
             },
@@ -333,6 +357,18 @@ class HaJimiDesktopApp {
               app.quit()
             },
           },
+        ],
+      },
+      {
+        label: '编辑',
+        submenu: [
+          { role: 'undo', label: '撤销' },
+          { role: 'redo', label: '重做' },
+          { type: 'separator' },
+          { role: 'cut', label: '剪切' },
+          { role: 'copy', label: '复制' },
+          { role: 'paste', label: '粘贴' },
+          { role: 'selectall', label: '全选' },
         ],
       },
       {
@@ -523,9 +559,9 @@ class HaJimiDesktopApp {
       console.log('[showMainWindow] 窗口可见:', this.mainWindow.isVisible())
       console.log('[showMainWindow] 窗口最小化:', this.mainWindow.isMinimized())
 
-      // 显示 Dock 图标（macOS）
-      if (process.platform === 'darwin') {
-        app.dock.show()
+      // 显示 Dock 图标和菜单栏（macOS，仅生产环境）
+      if (process.platform === 'darwin' && !isDev) {
+        app.setActivationPolicy('regular')
       }
 
       if (this.mainWindow.isMinimized()) {
@@ -551,9 +587,9 @@ class HaJimiDesktopApp {
       if (this.mainWindow.isVisible()) {
         this.mainWindow.hide()
 
-        // 隐藏 Dock 图标（macOS）
-        if (process.platform === 'darwin') {
-          app.dock.hide()
+        // 切换为辅助应用模式（macOS，仅生产环境）
+        if (process.platform === 'darwin' && !isDev) {
+          app.setActivationPolicy('accessory')
         }
       }
       else {
@@ -1030,7 +1066,27 @@ class HaJimiDesktopApp {
       type: 'info',
       title: '关于哈基密语',
       message: '哈基密语桌面版',
-      detail: `版本: ${app.getVersion()}\n\n端到端加密通信工具\n支持全局快捷键和系统托盘\n\n© 2025 MJ`,
+      detail: `版本: ${app.getVersion()}
+
+端到端加密通信工具
+支持全局快捷键和系统托盘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+免责声明
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+本软件按"现状"提供，不提供任何明示或暗示的保证。
+
+• 用户需自行承担使用本软件的所有风险
+• 开发者不对任何数据丢失、安全漏洞或其他损失负责
+• 用户应遵守所在地区的法律法规
+• 加密算法基于libsodium，但安全性取决于正确使用
+• 请妥善保管密码和密钥，一旦丢失无法恢复
+• 建议定期备份重要数据
+
+使用本软件即表示您已阅读并同意上述条款。
+
+© 2025 MJ`,
       buttons: ['确定'],
     })
   }

@@ -310,8 +310,10 @@
                       v-model:value="receivedInvitation"
                       type="textarea"
                       :rows="6"
-                      placeholder="粘贴密钥..."
+                      placeholder="粘贴对方返回的密钥..."
                       style="margin-top: 8px; font-size: 12px;"
+                      clearable
+                      :input-props="{ spellcheck: false }"
                     />
                     <div v-if="verifyMessage" :class="verifyMessage.includes('成功') ? 'verify-success-compact' : 'verify-error-compact'">
                       {{ verifyMessage }}
@@ -471,6 +473,7 @@ const editNote = ref('')
 // 搜索和过滤状态
 const searchKeyword = ref('')
 const selectedTag = ref('')
+const contactsRefreshKey = ref(0) // 联系人列表刷新触发器
 
 // 密钥交换相关
 const exchangeMode = ref('send')
@@ -563,10 +566,12 @@ async function toggleStar(contact: string) {
   }
 
   await contactService.updateTags(contact, tags)
+  contactsRefreshKey.value++ // 触发列表刷新
 }
 
 // 过滤后的联系人列表（搜索 + 过滤 + 排序，星标优先）
 const filteredContactList = computed(() => {
+  contactsRefreshKey.value // 强制依赖追踪
   if (!Array.isArray(contactService.getContactList())) {
     return []
   }
