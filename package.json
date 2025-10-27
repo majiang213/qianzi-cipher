@@ -1,0 +1,53 @@
+{
+  "name": "translate-ha-jimi",
+  "type": "module",
+  "version": "2.2.0",
+  "private": true,
+  "homepage": "./",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc -b",
+    "lint": "eslint . --ext .js,.ts,.vue",
+    "lint:fix": "eslint . --ext .js,.ts,.vue --fix",
+    "generate-vue-routes": "npx tsx scripts/generate-routes.ts",
+    "electron": "electron electron/main.cjs",
+    "electron:dev": "concurrently \"ELECTRON=true pnpm run dev\" \"wait-on http://localhost:5173 && ELECTRON=true electron electron/main.cjs\"",
+    "electron:build": "pnpm run build && electron-builder"
+  },
+  "dependencies": {
+    "@stablelib/chacha": "^2.0.1",
+    "libsodium-wrappers": "^0.7.15",
+    "pako": "^2.1.0",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.17",
+    "vue-router": "4"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^4.17.0",
+    "@babel/parser": "^7.28.0",
+    "@types/libsodium-wrappers": "^0.7.14",
+    "@types/node": "^24.0.14",
+    "@types/pako": "^2.0.3",
+    "@vicons/antd": "^0.13.0",
+    "@vicons/fluent": "^0.13.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/tsconfig": "^0.7.0",
+    "chokidar": "^4.0.3",
+    "concurrently": "^9.2.1",
+    "electron": "^38.1.2",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.31.0",
+    "fast-glob": "^3.3.3",
+    "less": "^4.4.0",
+    "naive-ui": "^2.42.0",
+    "recast": "^0.23.11",
+    "tsx": "^4.20.3",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4",
+    "vue-tsc": "^2.2.12",
+    "wait-on": "^9.0.1"
+  }
+}

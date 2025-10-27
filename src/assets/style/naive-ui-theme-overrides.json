@@ -1,0 +1,26 @@
+{
+  "common": {
+    "primaryColor": "#007AFF",
+    "primaryColorHover": "#338FFF",
+    "primaryColorPressed": "#0051D5",
+    "primaryColorSuppl": "#338FFF",
+    "infoColor": "#007AFF",
+    "infoColorHover": "#338FFF",
+    "infoColorSuppl": "#338FFF",
+    "infoColorPressed": "#0051D5",
+    "successColor": "#34C759",
+    "warningColor": "#FF9500",
+    "errorColor": "#FF3B30",
+    "borderRadius": "10px",
+    "fontFamily": "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', sans-serif"
+  },
+  "Button": {
+    "borderRadiusMedium": "10px",
+    "fontWeightStrong": "600"
+  },
+  "Input": {
+    "borderRadius": "10px",
+    "border": "1px solid rgba(0, 0, 0, 0.1)",
+    "borderFocus": "1px solid #007AFF"
+  }
+}
