@@ -571,7 +571,7 @@ async function toggleStar(contact: string) {
 
 // 过滤后的联系人列表（搜索 + 过滤 + 排序，星标优先）
 const filteredContactList = computed(() => {
-  contactsRefreshKey.value // 强制依赖追踪
+  void contactsRefreshKey.value // 强制依赖追踪
   if (!Array.isArray(contactService.getContactList())) {
     return []
   }
