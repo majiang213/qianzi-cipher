@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- 渐变背景 -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#5b9bd5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3b7ba5;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角矩形背景 -->
+  <rect width="1024" height="1024" fill="url(#bg)" rx="180"/>
+
+  <!-- "千"字 - 使用路径以确保跨平台一致性 -->
+  <text x="512" y="720"
+        font-family="PingFang SC, Microsoft YaHei, SimHei, sans-serif"
+        font-size="600"
+        font-weight="bold"
+        text-anchor="middle"
+        fill="white"
+        style="paint-order: stroke; stroke: rgba(0,0,0,0.1); stroke-width: 8px;">千</text>
+</svg>
