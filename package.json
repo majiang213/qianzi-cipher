@@ -1,5 +1,5 @@
 {
-  "name": "translate-ha-jimi",
+  "name": "qianzi-miyu",
   "type": "module",
   "version": "2.2.0",
   "private": true,
@@ -58,7 +58,7 @@
   },
   "build": {
     "appId": "com.mj.translate-ha-jimi",
-    "productName": "哈基密语",
+    "productName": "千字密语",
     "directories": {
       "output": "dist-electron"
     },

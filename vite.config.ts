@@ -9,7 +9,7 @@ const isElectron = process.env.ELECTRON === 'true'
 // https://vite.dev/config/
 export default defineConfig({
   // Electron环境使用相对路径，Web环境使用绝对路径
-  base: isElectron ? './' : '/hajimi/',
+  base: isElectron ? './' : '/qianzi/',
   plugins: [vue()],
   resolve: {
     alias: {

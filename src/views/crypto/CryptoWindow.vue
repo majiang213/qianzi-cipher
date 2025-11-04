@@ -17,7 +17,7 @@
           v-model:value="inputText"
           type="textarea"
           :rows="4"
-          :placeholder="mode === 'encrypt' ? '请输入要加密的文本' : '请粘贴哈基密语密文'"
+          :placeholder="mode === 'encrypt' ? '请输入要加密的文本' : '请粘贴千字密语密文'"
           :disabled="processing"
         />
       </div>
@@ -69,7 +69,7 @@ import { NButton, NInput, useMessage } from 'naive-ui'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { SecureChatService } from '@/services/secureChatService'
 import { TextCompressService } from '@/services/textCompressService'
-import { HaJimiEncodeUtil } from '@/utils/haJimiEncodeUtil'
+import { QianziCodec } from '@/utils/QianziCodec'
 
 // 时间常量
 const AUTO_CLOSE_DELAY_MS = 50 // 加密完成后自动关闭延迟（毫秒）
@@ -165,14 +165,14 @@ async function performEncrypt(key: Uint8Array, text: string): Promise<string> {
     // 尝试压缩加密和普通加密，选择更短的
     const compressedInput = TextCompressService.compress(text)
     const compressedEncrypt = SecureChatService.encryptByKeyAEAD(compressedInput, key)
-    const compressedNonce = HaJimiEncodeUtil.encode(compressedEncrypt.nonce)
-    const compressedCiphertext = HaJimiEncodeUtil.encode(compressedEncrypt.ciphertext)
-    const compressedResult = HaJimiEncodeUtil.decorateHaJimiTextCompress(compressedNonce + compressedCiphertext)
+    const compressedNonce = QianziCodec.encode(compressedEncrypt.nonce)
+    const compressedCiphertext = QianziCodec.encode(compressedEncrypt.ciphertext)
+    const compressedResult = QianziCodec.decorateQianziTextCompress(compressedNonce + compressedCiphertext)
 
     const normalEncrypt = SecureChatService.encryptByKeyAEAD(text, key)
-    const normalNonce = HaJimiEncodeUtil.encode(normalEncrypt.nonce)
-    const normalCiphertext = HaJimiEncodeUtil.encode(normalEncrypt.ciphertext)
-    const normalResult = HaJimiEncodeUtil.decorateHaJimiText(normalNonce + normalCiphertext)
+    const normalNonce = QianziCodec.encode(normalEncrypt.nonce)
+    const normalCiphertext = QianziCodec.encode(normalEncrypt.ciphertext)
+    const normalResult = QianziCodec.decorateQianziText(normalNonce + normalCiphertext)
 
     return normalResult.length > compressedResult.length ? compressedResult : normalResult
   }
@@ -184,27 +184,27 @@ async function performEncrypt(key: Uint8Array, text: string): Promise<string> {
 // 执行解密
 async function performDecrypt(key: Uint8Array, text: string): Promise<string> {
   try {
-    // 处理哈基密语文本
+    // 处理千字密语文本
     const processedText = text.replace(/\s/g, '')
-    const isCompressed = processedText.startsWith('哈基密密语')
+    const isCompressed = processedText.startsWith('千字密密语')
 
-    const decrypt = HaJimiEncodeUtil.stripHaJimi(processedText)
+    const decrypt = QianziCodec.strip(processedText)
     const nonce = decrypt.substring(0, 12)
     const ciphertext = decrypt.substring(12)
 
     let plaintext: string
     if (isCompressed) {
       plaintext = TextCompressService.decompress(SecureChatService.decryptByKeyAEAD(
-        HaJimiEncodeUtil.decode(ciphertext),
-        HaJimiEncodeUtil.decode(nonce),
+        QianziCodec.decode(ciphertext),
+        QianziCodec.decode(nonce),
         key,
         true,
       ) as Uint8Array) as string
     }
     else {
       plaintext = SecureChatService.decryptByKeyAEAD(
-        HaJimiEncodeUtil.decode(ciphertext),
-        HaJimiEncodeUtil.decode(nonce),
+        QianziCodec.decode(ciphertext),
+        QianziCodec.decode(nonce),
         key,
       ) as string
     }

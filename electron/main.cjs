@@ -1,5 +1,5 @@
 /**
- * Electron 主进程 - 哈基密语桌面版
+ * Electron 主进程 - 千字密语桌面版
  *
  * @author MJ
  * @version 1.0
@@ -21,7 +21,7 @@ const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged
 const CLIPBOARD_POLL_MAX_WAIT_MS = 200 // 剪贴板变化检测最大等待时间（毫秒）
 const CLIPBOARD_POLL_INTERVAL_MS = 10 // 剪贴板轮询间隔（毫秒）
 
-class HaJimiDesktopApp {
+class QianziDesktopApp {
   constructor() {
     this.mainWindow = null
     this.tray = null
@@ -95,7 +95,7 @@ class HaJimiDesktopApp {
       useContentSize: true,
       resizable: true,
       show: false,
-      title: '哈基密语 - 端到端加密通信',
+      title: '千字密语 - 端到端加密通信',
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
@@ -267,7 +267,7 @@ class HaJimiDesktopApp {
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: '显示哈基密语',
+        label: '显示千字密语',
         click: () => this.showMainWindow(),
       },
       {
@@ -296,7 +296,7 @@ class HaJimiDesktopApp {
     ])
 
     this.tray.setContextMenu(contextMenu)
-    this.tray.setToolTip('哈基密语 - 端到端加密通信')
+    this.tray.setToolTip('千字密语 - 端到端加密通信')
 
     // macOS 上显示标题（可选）
     if (process.platform === 'darwin') {
@@ -319,10 +319,10 @@ class HaJimiDesktopApp {
   createMenuBar() {
     const template = [
       {
-        label: '哈基密语',
+        label: '千字密语',
         submenu: [
           {
-            label: '关于哈基密语',
+            label: '关于千字密语',
             click: () => this.showAbout(),
           },
           { type: 'separator' },
@@ -742,7 +742,7 @@ class HaJimiDesktopApp {
       type: 'info',
       title: '需要辅助功能权限',
       message: '跨应用文本选择需要辅助功能权限',
-      detail: '请在系统偏好设置 > 安全性与隐私 > 隐私 > 辅助功能 中，允许哈基密语访问。\n\n授权后请重新尝试。',
+      detail: '请在系统偏好设置 > 安全性与隐私 > 隐私 > 辅助功能 中，允许千字密语访问。\n\n授权后请重新尝试。',
       buttons: ['打开系统偏好设置', '稍后设置', '使用手动复制模式'],
       defaultId: 0,
       cancelId: 1,
@@ -844,10 +844,10 @@ class HaJimiDesktopApp {
       }
     }
 
-    // 如果检测到哈基密语文本且模式是加密，自动切换为解密
-    if (textToProcess && textToProcess.startsWith('哈基密语') && mode === 'encrypt') {
+    // 如果检测到千字密语文本且模式是加密，自动切换为解密
+    if (textToProcess && textToProcess.startsWith('千字密语') && mode === 'encrypt') {
       mode = 'decrypt'
-      console.log('[DEBUG] 检测到哈基密语文本，自动切换为解密模式')
+      console.log('[DEBUG] 检测到千字密语文本，自动切换为解密模式')
     }
 
     // 获取联系人列表
@@ -1064,8 +1064,8 @@ class HaJimiDesktopApp {
     const { dialog } = require('electron')
     dialog.showMessageBox(this.mainWindow, {
       type: 'info',
-      title: '关于哈基密语',
-      message: '哈基密语桌面版',
+      title: '关于千字密语',
+      message: '千字密语桌面版',
       detail: `版本: ${app.getVersion()}
 
 端到端加密通信工具
@@ -1173,7 +1173,7 @@ class HaJimiDesktopApp {
 }
 
 // 创建应用实例
-const appInstance = new HaJimiDesktopApp()
+const appInstance = new QianziDesktopApp()
 
 // 导出应用实例供测试使用
 module.exports = { appInstance }

@@ -15,7 +15,7 @@
             🔐
           </div>
           <h1 class="app-title">
-            哈基密语
+            千字密语
           </h1>
         </div>
         <div class="navbar-right">
@@ -448,7 +448,7 @@ import { contactService } from '@/services/contactService'
 import { SecureChatService } from '@/services/secureChatService'
 import { TextCompressService } from '@/services/textCompressService'
 import { debounce } from '@/utils/debounce'
-import { HaJimiEncodeUtil } from '@/utils/haJimiEncodeUtil'
+import { QianziCodec } from '@/utils/QianziCodec'
 
 const message = useMessage()
 
@@ -500,13 +500,13 @@ function validateAndParseInvitation(invitationCode: string): {
 } {
   try {
     // 检查格式
-    if (!invitationCode.startsWith('哈基密钥')) {
-      return { isValid: false, errorMessage: '密钥格式不正确，应以"哈基密钥"开头' }
+    if (!invitationCode.startsWith('千字密钥')) {
+      return { isValid: false, errorMessage: '密钥格式不正确，应以"千字密钥"开头' }
     }
 
     // 解码邀请码：去装饰 -> 解码 -> 解压 -> JSON解析
-    const stripped = HaJimiEncodeUtil.stripHaJimi(invitationCode)
-    const decoded = HaJimiEncodeUtil.decode(stripped)
+    const stripped = QianziCodec.strip(invitationCode)
+    const decoded = QianziCodec.decode(stripped)
     const decompressed = TextCompressService.decompress(decoded)
     const identityHex: PublicIdentityHex = JSON.parse(decompressed as string)
 
@@ -1003,8 +1003,8 @@ async function generateInvitation() {
     // 生成邀请码：JSON -> 压缩 -> 编码 -> 装饰
     const identityStr = JSON.stringify(identityHex)
     const compressed = TextCompressService.compress(identityStr)
-    const encoded = HaJimiEncodeUtil.encode(compressed)
-    invitationCode.value = HaJimiEncodeUtil.decorateHaJimiKey(encoded)
+    const encoded = QianziCodec.encode(compressed)
+    invitationCode.value = QianziCodec.decorateQianziKey(encoded)
 
     generating.value = false
     message.success('邀请码生成成功')
@@ -1076,8 +1076,8 @@ async function acceptInvitation() {
     // 生成返回密钥码：JSON -> 压缩 -> 编码 -> 装饰
     const myIdentityStr = JSON.stringify(myIdentityHex)
     const compressed = TextCompressService.compress(myIdentityStr)
-    const encoded = HaJimiEncodeUtil.encode(compressed)
-    responseKey.value = HaJimiEncodeUtil.decorateHaJimiKey(encoded)
+    const encoded = QianziCodec.encode(compressed)
+    responseKey.value = QianziCodec.decorateQianziKey(encoded)
 
     message.success('邀请码验证成功，请填写联系人名称')
   }
@@ -1125,7 +1125,7 @@ async function finishAcceptInvitation() {
 // 初始化
 onMounted(async () => {
   console.log('[Index.vue] 主页面组件已挂载，当前路由:', window.location.href, 'hash:', window.location.hash)
-  document.title = '哈基密语 - 好友管理'
+  document.title = '千字密语 - 好友管理'
 
   // 初始化联系人服务（检查数据库状态）
   try {

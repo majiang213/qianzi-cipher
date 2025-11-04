@@ -247,7 +247,7 @@ class ElectronService {
     // 请求通知权限
     if ('Notification' in window) {
       if (Notification.permission === 'granted') {
-        const notification = new Notification('哈基密语', {
+        const notification = new Notification('千字密语', {
           body: message,
           icon: '/favicon.ico',
         })
@@ -257,7 +257,7 @@ class ElectronService {
       else if (Notification.permission !== 'denied') {
         Notification.requestPermission().then((permission) => {
           if (permission === 'granted') {
-            const notification = new Notification('哈基密语', {
+            const notification = new Notification('千字密语', {
               body: message,
               icon: '/favicon.ico',
             })

@@ -1,7 +1,7 @@
 import { streamXOR } from '@stablelib/chacha'
 import sodium from 'libsodium-wrappers'
 /**
- * 哈基密语端到端加密通信服务
+ * 千字密语端到端加密通信服务
  *
  * @author MJ
  * @version 1.0

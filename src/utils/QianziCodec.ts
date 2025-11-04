@@ -1,14 +1,15 @@
 /**
- * 哈基密语文本转换工具类
+ * 千字文编解码器
+ * 使用千字文字符进行二进制数据的编码和解码
  *
  * @author MJ
- * @version 1.0
+ * @version 2.0
  * Create Time 2025/7/29_00:55
  */
-const BASE_WORDS = '一十人入八儿九刀力又小了厂卜几丁七乃万才寸下上口土士大女子也己已巳干工弋三于亏丈夫天无元云专扎艺木五支厅不太犬区历尤友匹车巨牙屯比互切瓦止少日中冈贝内水见午牛手毛气升长仁什片仆化仇币仍仅斤爪反介父从今凶分乏公仓月氏勿欠风丹匀乌凤勾文六方火为斗忆订计户认心尺引丑巴孔队办以允予劝双你我他这里外前后东来去有是非对错好坏高矮胖瘦短远近快慢早晚明昨年时地图和同跟与或及在再就还更最很极常都全总只单独特每各别另其怎因果间旁边关张合收存放给拿送接交换买卖钱财物品用具衣服帽鞋袜裤衫裙被枕床椅桌凳柜箱门窗墙房屋家园校场道街巷桥'
-const DECORATION_WORDS = '哈基米|那没撸多|阿西噶压|库路曼波|哦吗吉利|南北绿豆|椰奶龙'
+const BASE_WORDS = '闰余成岁律吕调阳云腾致雨露结为霜果珍李柰菜重芥海咸河淡鳞潜羽翔龙师火帝鸟官人皇始制文字乃服衣裳推位让国有虞陶唐吊民伐罪周发殷汤坐朝问道垂拱平章爱育黎首臣伏戎羌遐迩壹体率宾归王鸣凤在树白驹食场化被草木赖及万方盖此身四大五常恭惟鞠养岂敢毁伤女慕贞洁男效才良知过必改得能莫忘罔谈彼短靡恃己长信使可覆器欲难墨悲丝染诗赞羔羊景行维贤克念作圣德建名立形端表正空谷传声虚堂习听祸因恶积福缘善庆尺璧非寸阴是竞资父事君曰严与敬孝当竭力忠则命临深履薄夙兴温凊似兰斯馨如松之盛川流不息渊澄取映容止若思言辞安定笃初诚美慎终宜令荣业所籍甚'
+const DECORATION_WORDS = '天地玄黄宇宙洪荒|日月盈昃辰宿列张|寒来暑往秋收冬藏|金生丽水玉出昆冈|剑号巨阙珠称夜光'
 
-export class HaJimiEncodeUtil {
+export class QianziCodec {
   static dictionary: string[] = BASE_WORDS.split('')
   static decoration: string[] = DECORATION_WORDS.split('|')
 
@@ -17,7 +18,7 @@ export class HaJimiEncodeUtil {
   )
 
   /**
-   * Uint8Array 编码成“哈基密语”字符串
+   * Uint8Array 编码成千字文字符串
    */
   static encode(bytes: Uint8Array): string {
     let result = ''
@@ -28,7 +29,7 @@ export class HaJimiEncodeUtil {
   }
 
   /**
-   * “哈基密语”字符串解码成 Uint8Array
+   * 千字文字符串解码成 Uint8Array
    */
   static decode(text: string): Uint8Array {
     const arr = []
@@ -43,9 +44,9 @@ export class HaJimiEncodeUtil {
   }
 
   /**
-   * 把“哈基密语”装饰一下
+   * 用千字文名句装饰文本
    */
-  static decorateHaJimi(text: string): string {
+  static decorate(text: string): string {
     const chars = text.split('')
     const insertions: { pos: number, fragment: string }[] = []
     // 插入开头
@@ -79,31 +80,31 @@ export class HaJimiEncodeUtil {
   }
 
   /**
-   * 装饰：哈基密钥
+   * 装饰：千字密钥
    */
-  static decorateHaJimiKey(text: string): string {
-    return `哈基密钥${this.decorateHaJimi(text)}`
+  static decorateQianziKey(text: string): string {
+    return `千字密钥${this.decorate(text)}`
   }
 
   /**
-   * 装饰：哈基密语
+   * 装饰：千字密语
    */
-  static decorateHaJimiText(text: string): string {
-    return `哈基密语${this.decorateHaJimi(text)}`
+  static decorateQianziText(text: string): string {
+    return `千字密语${this.decorate(text)}`
   }
 
   /**
-   * 装饰：哈基密密语
+   * 装饰：千字密密语
    */
-  static decorateHaJimiTextCompress(text: string): string {
-    return `哈基密密语${this.decorateHaJimi(text)}`
+  static decorateQianziTextCompress(text: string): string {
+    return `千字密密语${this.decorate(text)}`
   }
 
   /**
-   * 把装饰过的“哈基密语”给还原
+   * 去除装饰，还原原始编码文本
    */
-  static stripHaJimi(text: string): string {
-    const set = new Set(`哈基密钥语${this.decoration.join('')}`)
+  static strip(text: string): string {
+    const set = new Set(`千字密钥语${this.decoration.join('')}`)
     let result = ''
     for (const ch of text) {
       if (!set.has(ch)) {

@@ -19,13 +19,13 @@ This project uses `pnpm` as the package manager. Always use `pnpm` commands inst
 ## Architecture
 
 ### Core Concept
-This is "哈基密语" (HaJimi Cipher) - an end-to-end encrypted chat tool that converts text into Chinese characters using a custom encoding scheme. The encryption uses ChaCha20 algorithm with ECDH key exchange and digital signatures.
+This is "千字密语" (Qianzi Cipher) - an end-to-end encrypted chat tool that converts text into Chinese characters using a custom encoding scheme. The encryption uses ChaCha20 algorithm with ECDH key exchange and digital signatures.
 
 ### Key Components
 
 #### Cryptographic Services
 - `SecureChatService.ts` - Main encryption service using libsodium for Ed25519 signing and X25519 key exchange
-- `HaJimiEncodeUtil.ts` - Custom encoding that maps bytes to Chinese characters using a 256-character dictionary
+- `QianziCodec.ts` - Qianzi Wen (Thousand Character Classic) based encoding that maps bytes to Chinese characters using a 256-character dictionary
 - `TextCompressService.ts` - Handles compression before encryption for efficiency
 
 #### Frontend Architecture
@@ -39,7 +39,7 @@ This is "哈基密语" (HaJimi Cipher) - an end-to-end encrypted chat tool that 
 - Uses custom script `scripts/generate-routes.ts` to auto-generate routes from file structure
 - Routes are based on `Index.vue` files in `src/views/` directories
 - Can be enhanced with `src/router/options.ts` for additional route properties
-- Router uses base path `/hajimi/` for deployment
+- Router uses base path `/qianzi/` for deployment
 
 #### File Structure Patterns
 - Views follow pattern: `src/views/{section}/Index.vue` for main entry points
@@ -52,7 +52,7 @@ This is "哈基密语" (HaJimi Cipher) - an end-to-end encrypted chat tool that 
 ### Deployment
 - CI/CD via GitHub Actions on tag push (`v*`)
 - Builds to `dist/` directory
-- Configured for deployment at `/hajimi/` base path
+- Configured for deployment at `/qianzi/` base path
 - Auto-releases with webhook deployment
 
 ### Development Notes

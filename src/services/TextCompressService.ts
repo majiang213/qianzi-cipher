@@ -1,6 +1,6 @@
 import pako from 'pako'
 /**
- * 哈基密语文本压缩服务
+ * 千字密语文本压缩服务
  *
  * @author MJ
  * @version 1.0
